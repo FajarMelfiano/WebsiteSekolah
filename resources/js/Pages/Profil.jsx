@@ -107,58 +107,105 @@ export default function Profil({ profil = {} }) {
                     </section>
                 )}
 
-                {/* SAMBUTAN */}
+                {/* SAMBUTAN (DESKTOP & ANDROID BERBEDA) */}
                 {profil.sambutan && (
                     <section className="py-12 sm:py-16 md:py-20 bg-white dark:bg-slate-900 islamic-pattern">
                         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                            <div className="grid grid-cols-[110px_1fr] sm:grid-cols-[180px_1fr] md:grid-cols-2 gap-4 sm:gap-8 md:gap-12 items-start md:items-center">
-
-                                <div className="relative mt-1 md:mt-0">
-                                    <div className="absolute -inset-2 sm:-inset-4 bg-gradient-to-br from-primary-200 to-accent-200 dark:from-primary-800 dark:to-accent-800 rounded-xl sm:rounded-3xl blur-xl sm:blur-2xl opacity-30"></div>
-
+                            
+                            {/* ====== TAMPILAN DESKTOP (SAMA SEPERTI BERANDA) ====== */}
+                            <div className="hidden md:grid grid-cols-2 gap-12 items-center">
+                                {/* Kiri: Foto */}
+                                <div className="relative">
+                                    <div className="absolute -inset-4 bg-gradient-to-br from-primary-200 to-accent-200 dark:from-primary-800 dark:to-accent-800 rounded-3xl blur-2xl opacity-30"></div>
                                     {kepalaFotoUrl ? (
                                         <img
                                             src={kepalaFotoUrl}
                                             alt={profil.kepala_nama || 'Kepala Sekolah'}
-                                            className="relative w-[75%] rounded-xl sm:rounded-3xl shadow-lg sm:shadow-xl object-cover aspect-[3/4]"
+                                            className="relative w-[75%] rounded-3xl shadow-xl object-cover aspect-[3/4]"
                                         />
                                     ) : (
-                                        <div className="relative w-full aspect-[3/4] bg-slate-200 dark:bg-slate-800 rounded-xl sm:rounded-3xl flex items-center justify-center text-slate-400">
-                                            <UserCircle className="w-10 h-10 sm:w-24 sm:h-24" weight="thin" />
+                                        <div className="relative w-[75%] aspect-[3/4] bg-slate-200 dark:bg-slate-800 rounded-3xl flex items-center justify-center text-slate-400">
+                                            <UserCircle className="w-24 h-24" weight="thin" />
                                         </div>
                                     )}
                                 </div>
 
+                                {/* Kanan: Teks */}
                                 <div>
-                                    <div className="mb-2 sm:mb-6 text-left">
-                                        <p className="text-[10px] sm:text-sm font-semibold uppercase tracking-wider text-accent-600 dark:text-accent-400 mb-1">
+                                    <div className="mb-6 text-left">
+                                        <p className="text-sm font-semibold uppercase tracking-wider text-accent-600 dark:text-accent-400 mb-1">
                                             Sambutan
                                         </p>
-
-                                        <h2 className="text-lg sm:text-3xl md:text-4xl font-display font-bold text-slate-900 dark:text-white leading-tight">
+                                        <h2 className="text-3xl md:text-4xl font-display font-bold text-slate-900 dark:text-white leading-tight">
                                             Kepala Sekolah
                                         </h2>
-
-                                        <div className="w-10 sm:w-16 h-1 bg-primary-600 dark:bg-accent-400 mt-2 sm:mt-4 rounded-full"></div>
+                                        <div className="w-16 h-1 bg-primary-600 dark:bg-accent-400 mt-4 rounded-full"></div>
                                     </div>
 
-                                    <div className="prose prose-sm sm:prose-base prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 text-justify md:text-left">
-                                        <p className="whitespace-pre-line leading-relaxed text-[11px] sm:text-base">
+                                    <div className="prose prose-base prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 text-justify">
+                                        <p className="whitespace-pre-line leading-relaxed">
                                             {profil.sambutan}
                                         </p>
                                     </div>
 
-                                    <div className="mt-3 sm:mt-6 text-left">
-                                        <p className="font-display font-semibold text-xs sm:text-lg text-slate-900 dark:text-white">
+                                    <div className="mt-6 text-left">
+                                        <p className="font-display font-semibold text-lg text-slate-900 dark:text-white">
                                             {profil.kepala_nama}
                                         </p>
-
-                                        <p className="text-[10px] sm:text-sm text-slate-500 dark:text-slate-400">
+                                        <p className="text-sm text-slate-500 dark:text-slate-400">
                                             Kepala SMP Islam Watestanjung
                                         </p>
                                     </div>
                                 </div>
                             </div>
+
+                            {/* ====== TAMPILAN ANDROID (SEPERTI YANG SEKARANG) ====== */}
+                            <div className="flex md:hidden flex-col items-center max-w-4xl mx-auto">
+                                {/* Judul */}
+                                <div className="mb-6 text-center">
+                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-accent-600 dark:text-accent-400 mb-1">
+                                        Sambutan
+                                    </p>
+                                    <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white leading-tight">
+                                        Kepala Sekolah
+                                    </h2>
+                                    <div className="w-10 h-1 bg-primary-600 dark:bg-accent-400 mt-2 rounded-full mx-auto"></div>
+                                </div>
+
+                                {/* Foto & Nama */}
+                                <div className="relative mb-8 flex flex-col items-center">
+                                    <div className="relative w-48 mb-4">
+                                        <div className="absolute -inset-2 bg-gradient-to-br from-primary-200 to-accent-200 dark:from-primary-800 dark:to-accent-800 rounded-xl blur-md opacity-30"></div>
+                                        {kepalaFotoUrl ? (
+                                            <img
+                                                src={kepalaFotoUrl}
+                                                alt={profil.kepala_nama || 'Kepala Sekolah'}
+                                                className="relative w-full rounded-xl shadow-lg object-cover aspect-[3/4]"
+                                            />
+                                        ) : (
+                                            <div className="relative w-full aspect-[3/4] bg-slate-200 dark:bg-slate-800 rounded-xl flex items-center justify-center text-slate-400">
+                                                <UserCircle className="w-16 h-16" weight="thin" />
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="text-center">
+                                        <p className="font-display font-semibold text-sm text-slate-900 dark:text-white">
+                                            {profil.kepala_nama}
+                                        </p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            Kepala SMP Islam Watestanjung
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* Teks Sambutan */}
+                                <div className="prose prose-sm prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 text-justify w-full">
+                                    <p className="whitespace-pre-line leading-relaxed text-sm">
+                                        {profil.sambutan}
+                                    </p>
+                                </div>
+                            </div>
+
                         </div>
                     </section>
                 )}
@@ -331,7 +378,7 @@ export default function Profil({ profil = {} }) {
                     </section>
                 )}
 
-                {/* INFORMASI KONTAK */}
+                {/* INFORMASI KONTAK (GRID 3 KOLOM) */}
                 {dataSekolah.length > 0 && (
                     <section className="py-12 sm:py-16 md:py-20">
                         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -343,25 +390,35 @@ export default function Profil({ profil = {} }) {
                                 <div className="w-12 sm:w-24 h-1 bg-accent-500 mx-auto mt-3 sm:mt-4 rounded-full"></div>
                             </div>
 
-                            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+                            {/* Grid 3 kolom untuk semua ukuran layar */}
+                            <div className="grid grid-cols-3 gap-2 sm:gap-4">
                                 {dataSekolah.map((item, idx) => {
                                     const Icon = item.icon;
 
                                     return (
                                         <div
                                             key={idx}
-                                            className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 p-3 sm:p-5 bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800"
+                                            className="flex flex-col items-start p-2 sm:p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 min-w-0"
                                         >
-                                            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-primary-100 dark:bg-slate-800 text-primary-600 dark:text-accent-400 flex items-center justify-center shrink-0">
+                                            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-primary-100 dark:bg-slate-800 text-primary-600 dark:text-accent-400 flex items-center justify-center shrink-0 mb-2">
                                                 <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                                             </div>
 
-                                            <div className="min-w-0 flex-1 mt-1 sm:mt-0">
+                                            <div className="min-w-0 w-full">
                                                 <p className="text-[9px] sm:text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">
                                                     {item.label}
                                                 </p>
 
-                                                <p className="text-xs sm:text-sm text-slate-900 dark:text-white font-medium break-words leading-relaxed">
+                                                {/* Inline style memastikan teks panjang turun baris */}
+                                                <p 
+                                                    className="text-[11px] sm:text-sm text-slate-900 dark:text-white font-medium"
+                                                    style={{ 
+                                                        wordBreak: 'break-word', 
+                                                        overflowWrap: 'anywhere',
+                                                        whiteSpace: 'normal',
+                                                        lineHeight: '1.4'
+                                                    }}
+                                                >
                                                     {item.value}
                                                 </p>
                                             </div>
