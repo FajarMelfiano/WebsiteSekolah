@@ -14,10 +14,11 @@ dibangun dengan Laravel 12, React, Inertia.js, dan Vite.
 
 Pastikan perangkat Anda sudah memiliki:
 
-- PHP 8.2 atau lebih baru, termasuk ekstensi `pdo_sqlite`.
+- PHP 8.2 atau lebih baru, termasuk ekstensi `pdo_mysql`.
 - Composer.
 - Node.js 20.19+ atau 22.12+, beserta npm.
 - Git.
+- MySQL (database yang dipakai aplikasi ini).
 
 ## Menjalankan secara lokal
 
@@ -39,12 +40,10 @@ Anda menggunakan fork repository.
    php artisan key:generate
    ```
 
-   `.env.example` sudah menggunakan SQLite. Buat file database kosong sebelum
-   menjalankan migrasi:
-
-   ```powershell
-   php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
-   ```
+   `.env.example` sudah menggunakan MySQL (`DB_CONNECTION=mysql`). Buat
+   database MySQL kosong terlebih dahulu, lalu isi kredensialnya di `.env`
+   (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`). Pastikan juga
+   `APP_LOCALE=id` agar pesan validasi tampil dalam Bahasa Indonesia.
 
 3. Buat tabel dan isi data awal:
 
@@ -76,14 +75,13 @@ pengaturan database di `.env` dan pastikan database yang dipilih sudah tersedia.
 
 ## Login dashboard lokal
 
-Seeder membuat akun untuk keperluan pengembangan lokal:
-
-- Email: `test@example.com`
-- Password: `password`
+Seeder membuat akun admin untuk keperluan pengembangan lokal. Segera ganti
+password akun tersebut setelah instalasi.
 
 Buka [http://localhost:8000/login](http://localhost:8000/login), lalu login untuk
-mengakses dashboard di `/dashboard`. Kredensial ini hanya untuk pengembangan lokal:
-ubah atau hapus akun demo sebelum aplikasi dipublikasikan.
+mengakses dashboard di `/admin`. Jangan gunakan akun demo di produksi: buat akun
+admin sendiri dengan password yang kuat dan pastikan akun demo tidak aktif di
+server produksi.
 
 ## Perintah yang berguna
 
