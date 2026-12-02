@@ -128,11 +128,12 @@ class InvitationController extends Controller
             ]);
         }
 
-        // Buat user baru
+        // Buat user baru (akun dari undangan selalu admin)
         $user = User::create([
             'name' => $data['name'],
             'email' => $invitation->email,
             'password' => bcrypt($data['password']),
+            'is_admin' => true,
         ]);
 
         // Tandai invitation sudah digunakan
