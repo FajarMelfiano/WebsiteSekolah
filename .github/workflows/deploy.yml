@@ -1,0 +1,148 @@
+# CI/CD WebsiteSekolah (Laravel 12) -> Rumahweb shared hosting.
+#
+# Alur: push ke main (atau jalankan manual) -> build aset Vite di runner
+# (Node TIDAK ada di server) -> upload kode ke ~/deploy-staging via rsync
+# -> upload public/build hasil build via scp (SEBELUM deploy.sh, karena
+# smoke test internal deploy.sh butuh manifest.json) -> jalankan deploy.sh
+# di server via SSH (backup DB, sync staging, composer install, migrasi,
+# symlink, cache, smoke test) -> perbaiki izin + prune aset basi
+# -> smoke test eksternal.
+#
+# !!! PERINGATAN — workflow ini HARUS tinggal di repo yang SUDAH berisi
+# perbaikan #1 (tutup registrasi + kolom is_admin) dan #3 (alias route
+# dashboard). Saat ini perbaikan itu HANYA ada di working copy lokal dan
+# BELUM ada di acfikralf/WebsiteSekolah. Bila workflow ini dipasang di
+# repo acfikralf, yang ter-deploy adalah kode LAMA tanpa perbaikan.
+# Langkah yang benar: fork ke FajarMelfiano/WebsiteSekolah, push working
+# copy lokal (beserta deploy.sh ini) ke fork, pasang workflow ini di fork.
+#
+# Secrets yang dibutuhkan (repo Settings -> Secrets and variables -> Actions):
+#   SSH_HOST        host SSH server Rumahweb Watestanjung (IP/domain)
+#   SSH_PORT        port SSH (mis. 2223 — konfirmasi, JANGAN pakai port AGRINDO)
+#   SSH_USER        user SSH/cPanel server Watestanjung
+#   SSH_PRIVATE_KEY isi private key SSH untuk login ke server (tanpa passphrase)
+#
+# Kondisi first-run (BUKAN bug workflow):
+#   - ~/website-sekolah belum ada di server: deploy.sh membuat direktorinya,
+#     tapi .env HARUS sudah dibuat manual dulu (lihat .env.production.example
+#     + checklist-server.md langkah 4). Tanpa .env, deploy.sh gagal dengan
+#     pesan jelas — buat .env lalu jalankan workflow lagi (Actions -> Run workflow).
+#   - Deploy key TIDAK dibutuhkan untuk mode rsync (kode di-upload, bukan
+#     di-pull). Mode git di deploy.sh baru butuh clone bila suatu saat dipakai.
+name: Deploy WebsiteSekolah to Rumahweb (production)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Deploy jangan ditumpuk: jalankan berurutan, jangan batalkan yang sedang jalan.
+concurrency:
+  group: deploy-watestanjung-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Build assets (Vite)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${{ secrets.SSH_PORT }}" -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
+
+      # Kode di-upload ke staging, BUKAN di-pull dari git di server.
+      # Inilah yang membawa perbaikan #1/#3 (yang hanya ada di repo ini)
+      # ke server. storage/app/public IKUT (media seed) — deploy.sh
+      # menyinkronkannya tanpa --delete supaya upload pengguna di server
+      # tidak pernah terhapus.
+      - name: Upload code to staging (rsync)
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.SSH_PORT }} -o StrictHostKeyChecking=yes" \
+            --exclude=.git/ \
+            --exclude=.github/ \
+            --exclude=node_modules/ \
+            --exclude=vendor/ \
+            --exclude=.env \
+            --exclude=public/build/ \
+            --exclude=public/storage \
+            --exclude=bootstrap/cache/ \
+            --exclude=storage/framework/ \
+            --exclude=storage/logs/ \
+            ./ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:deploy-staging/"
+
+      # Buat direktori target dulu (first-run: ~/website-sekolah belum ada
+      # sebelum deploy.sh jalan). Tanpa ini, scp -r ke public/ yang belum
+      # ada akan menyalin ISI public/build/ langsung ke public/ (salah).
+      - name: Prepare server directories
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "mkdir -p ~/website-sekolah/public/build ~/deploy-staging"
+
+      # Upload SEBELUM deploy.sh: smoke test internal deploy.sh butuh
+      # public/build/manifest.json — pada first deploy aset belum ada bila
+      # scp belakangan, homepage 500 dan deploy gagal sebelum scp sempat
+      # jalan. Aman karena rsync deploy.sh mengecualikan public/build/,
+      # jadi aset yang sudah di-upload tidak terhapus.
+      # scp -r public/build/ -> website-sekolah/public/build/ (merge;
+      # file hash lama yang sudah tidak terpakai dibersihkan oleh langkah
+      # "Prune stale build assets" di bawah, BUKAN dengan menghapus folder
+      # dulu — penghapusan sebelum scp akan membuat situs 404 di asetnya
+      # selama upload (scp memakan waktu).
+      - name: Upload built assets (public/build)
+        run: |
+          scp -i ~/.ssh/deploy_key -P "${{ secrets.SSH_PORT }}" -r public/build/ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:website-sekolah/public/"
+
+      # deploy.sh tinggal di repo root (ikut ter-upload ke staging).
+      # APP_DIR dipassing eksplisit karena skrip dijalankan dari staging,
+      # bukan dari APP_DIR.
+      - name: Deploy on server (deploy.sh)
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "APP_DIR=\$HOME/website-sekolah DEPLOY_MODE=rsync bash \$HOME/deploy-staging/deploy.sh"
+
+      # Izin aset (pelajaran AGRINDO: hasil scp berizin 770 -> aset 404)
+      # + bersihkan file hash lama yang sudah tidak dirujuk manifest.json.
+      # Dijalankan SETELAH scp supaya tidak ada jendela downtime.
+      - name: Fix asset permissions + prune stale build assets
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" \
+            "cd ~/website-sekolah && chmod -R a+rX public/build && ea-php84 scripts/prune-build-assets.php"
+
+      # Smoke test eksternal (sudut pandang pengunjung, dari runner).
+      # deploy.sh sudah menjalankan smoke test internal di server; yang ini
+      # menangkap masalah DNS/vhost yang tidak terlihat dari dalam server.
+      # Deploy yang rusak (mis. 500 karena .env salah) harus menggagalkan
+      # run ini, bukan dilaporkan sukses.
+      - name: Smoke test (production, external)
+        run: |
+          set -e
+          BASE="https://smpislamwatestanjung.sch.id"
+          for path in / /profil /berita /agenda /guru /prestasi; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$BASE$path")
+            echo "$path -> $code"
+            test "$code" = "200"
+          done
+          CSS=$(curl -s --max-time 30 "$BASE/" | grep -o '/build/assets/[^"]*\.css' | head -n 1)
+          echo "css asset: $CSS"
+          test -n "$CSS"
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$BASE$CSS")
+          echo "$CSS -> $code"
+          test "$code" = "200"
+          echo "Smoke test OK"
