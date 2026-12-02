@@ -9,12 +9,13 @@
 # -> smoke test eksternal.
 #
 # !!! PERINGATAN — workflow ini HANYA jalan dari branch production repo
-# acfikralf/WebsiteSekolah, yang SUDAH berisi perbaikan #1 (tutup registrasi
-# + kolom is_admin) dan #3 (alias route dashboard). Branch main tetap kode
-# asli owner dan TIDAK disentuh. Bila workflow ini dipasang di main,
-# yang ter-deploy adalah kode LAMA tanpa perbaikan.
-# Secrets (SSH_HOST, SSH_PORT, SSH_USER, SSH_PRIVATE_KEY) HANYA bisa
-# dipasang oleh ADMIN repo (owner) — akses push saja tidak cukup.
+# FORK FajarMelfiano/WebsiteSekolah (Fajar admin di sini, jadi dia yang
+# memasang secrets). Branch production di repo upstream acfikralf berisi
+# kode yang sama sebagai cermin; main upstream tetap kode asli owner dan
+# TIDAK disentuh. Bila workflow ini dipasang di main, yang ter-deploy
+# adalah kode LAMA tanpa perbaikan.
+# Secrets (SSH_HOST, SSH_PORT, SSH_USER, SSH_PRIVATE_KEY) dipasang di
+# fork: Settings → Secrets and variables → Actions.
 #
 # Secrets yang dibutuhkan (repo Settings -> Secrets and variables -> Actions):
 #   SSH_HOST        host SSH server Rumahweb Watestanjung (IP/domain)
