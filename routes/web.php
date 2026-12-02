@@ -76,7 +76,15 @@ Route::get('/profil', function () {
 Route::middleware('auth')->group(function () {
     // ...
     Route::post('/admin/profil', [\App\Http\Controllers\Admin\ProfilController::class, 'update'])
+        ->middleware('admin')
         ->name('admin.profil.update');
+
+    // Alias Breeze: route 'dashboard' dirujuk banyak controller Auth, layout,
+    // dan test, tapi yang ada hanya 'admin.dashboard' (/admin).
+    // Route ini mengarahkan /dashboard ke dashboard admin yang sebenarnya.
+    Route::get('/dashboard', function () {
+        return redirect()->route('admin.dashboard');
+    })->name('dashboard');
 });
 
 Route::get('/berita', function () {
