@@ -19,17 +19,16 @@
 #     kolom is_admin) dan #3 (alias route dashboard).
 #     deploy.sh menyinkronkan staging -> APP_DIR.
 #
-#     WAJIB dipakai selama perbaikan #1/#3 BELUM ada di repo GitHub
-#     yang bisa di-pull: perbaikan itu saat ini HANYA ada di working
-#     copy lokal (terverifikasi 2 Des 2026 — remote
-#     acfikralf/WebsiteSekolah masih berisi route /register yang aktif
-#     dan belum punya alias route dashboard).
+#     Mode default CI/manual. Perbaikan #1/#3 kini SUDAH ada di branch
+#     production repo upstream — tapi rsync tetap dipakai karena
+#     deploy.sh dijalankan dari staging hasil upload, bukan dari
+#     clone git di server.
 #
-#   git (alternatif — JANGAN dipakai sebelum fork terisi):
+#   git (alternatif — JANGAN dipakai sebelum branch production terisi):
 #     deploy.sh menjalankan `git pull --ff-only` dari origin.
 #     Hanya bisa dipakai bila perbaikan #1/#3 sudah ter-push ke repo
-#     yang di-pull (fork FajarMelfiano/WebsiteSekolah, atau PR yang
-#     sudah di-merge acfikralf). Selama perbaikan hanya ada di working
+#     yang di-pull (branch production acfikralf/WebsiteSekolah, atau PR
+#     yang sudah di-merge ke production). Selama perbaikan hanya ada di working
 #     copy lokal, git pull akan GAGAL (working tree kotor) atau
 #     menimpa perbaikan. Bila mode ini dipilih, APP_DIR harus sudah
 #     berupa clone git dari repo yang berisi perbaikan.
